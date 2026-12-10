@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>يومي — منظم المهام اليومية</title>
+<meta name="description" content="منظم مهام يومي بالعربي: ضيف مهامك، حدد أولويتها وتصنيفها وموعدها، وشوف مهام النهارده في نظرة واحدة.">
+<meta name="theme-color" content="#F6F1EA">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4.5 12.6l4.6 4.6L19.5 6.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-wrap">
+        <span class="brand-name">يومي</span>
+        <span class="brand-sub" id="today-date"></span>
+      </span>
+    </div>
+    <button class="icon-btn" id="menu-btn" type="button" aria-label="الإعدادات والنسخ الاحتياطي" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <main class="main">
+
+    <section class="hero" aria-labelledby="greeting">
+      <div class="hero-ring" id="ring-wrap">
+        <svg class="ring" viewBox="0 0 44 44" width="52" height="52" aria-hidden="true">
+          <circle class="ring-track" cx="22" cy="22" r="18" fill="none" stroke-width="4"/>
+          <circle class="ring-fill" id="ring-fill" cx="22" cy="22" r="18" fill="none" stroke-width="4"
+                  stroke-linecap="round" transform="rotate(-90 22 22)"/>
+        </svg>
+        <span class="ring-label" id="ring-label">٠/٠</span>
+      </div>
+      <div class="hero-text">
+        <p class="hero-greet" id="greeting">صباح الخير</p>
+        <p class="hero-line" id="hero-line">جاهزة تنظمي يومك؟</p>
+      </div>
+    </section>
+
+    <p class="hero-quote" id="hero-quote"></p>
+
+    <section class="composer" id="composer" aria-label="إضافة مهمة">
+      <button class="composer-open" id="composer-open" type="button">
+        <span class="plus" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </span>
+        <span>إضافة مهمة جديدة</span>
+      </button>
+
+      <form class="composer-form" id="composer-form" hidden novalidate>
+        <p class="composer-title" id="composer-title">مهمة جديدة</p>
+
+        <label class="sr-only" for="f-title">عنوان المهمة</label>
+        <textarea id="f-title" rows="1" placeholder="هتعمل إيه النهارده؟" autocomplete="off" enterkeyhint="done"></textarea>
+
+        <div class="field">
+          <span class="field-label" id="lbl-cat">التصنيف</span>
+          <div class="chips" id="f-category" role="radiogroup" aria-labelledby="lbl-cat"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="lbl-prio">الأولوية</span>
+          <div class="chips" id="f-priority" role="radiogroup" aria-labelledby="lbl-prio">
+            <button type="button" class="chip chip-prio" data-prio="high" role="radio" aria-checked="false"><i class="dot"></i>عالية</button>
+            <button type="button" class="chip chip-prio" data-prio="medium" role="radio" aria-checked="false"><i class="dot"></i>متوسطة</button>
+            <button type="button" class="chip chip-prio" data-prio="low" role="radio" aria-checked="false"><i class="dot"></i>منخفضة</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="lbl-due">الموعد</span>
+          <div class="chips" id="f-due" role="radiogroup" aria-labelledby="lbl-due">
+            <button type="button" class="chip" data-due="today" role="radio" aria-checked="false">النهارده</button>
+            <button type="button" class="chip" data-due="tomorrow" role="radio" aria-checked="false">بكرة</button>
+            <button type="button" class="chip" data-due="pick" role="radio" aria-checked="false">تاريخ معين</button>
+            <button type="button" class="chip" data-due="none" role="radio" aria-checked="false">من غير موعد</button>
+          </div>
+          <div class="date-row" id="f-date-row" hidden>
+            <label class="sr-only" for="f-date">اختار التاريخ</label>
+            <input type="date" id="f-date" lang="ar-EG">
+          </div>
+        </div>
+
+        <label class="sr-only" for="f-note">تفاصيل إضافية</label>
+        <input type="text" id="f-note" placeholder="تفاصيل إضافية (اختياري)" autocomplete="off">
+
+        <div class="composer-actions">
+          <button type="submit" class="btn btn-primary" id="f-save">أضف المهمة</button>
+          <button type="button" class="btn btn-ghost" id="f-cancel">إلغاء</button>
+        </div>
+        <p class="composer-status" id="f-status" role="status"></p>
+      </form>
+    </section>
+
+    <p class="sample-note" id="sample-note" hidden>
+      <span>دي ٣ مهام كأمثلة عشان تشوف شكل التطبيق.</span>
+      <button type="button" id="sample-clear">امسح الأمثلة</button>
+    </p>
+
+    <nav class="tabs" id="tabs" aria-label="عرض المهام">
+      <button type="button" class="tab is-active" data-view="today" aria-current="true">النهارده<span class="tab-count" id="count-today"></span></button>
+      <button type="button" class="tab" data-view="week">الأسبوع<span class="tab-count" id="count-week"></span></button>
+      <button type="button" class="tab" data-view="all">الكل<span class="tab-count" id="count-all"></span></button>
+      <button type="button" class="tab" data-view="done">خلصت<span class="tab-count" id="count-done"></span></button>
+    </nav>
+
+    <div class="views" id="views">
+      <section class="view" id="view-today" role="region" aria-label="مهام النهارده"></section>
+      <section class="view" id="view-week" role="region" aria-label="مهام الأسبوع" hidden></section>
+      <section class="view" id="view-all" role="region" aria-label="كل المهام" hidden></section>
+      <section class="view" id="view-done" role="region" aria-label="المهام اللي خلصت" hidden></section>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>مهامك محفوظة على الجهاز ده لوحده. لو مسحت بيانات المتصفح هتتمسح، فخدي نسخة احتياطية من القائمة اللي فوق.</p>
+  </footer>
+
+</div>
+
+<!-- row action sheet -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <p class="sheet-title" id="sheet-title"></p>
+    <div class="sheet-actions" id="sheet-actions"></div>
+    <button type="button" class="sheet-close" id="sheet-close">إلغاء</button>
+  </div>
+</div>
+
+<!-- settings sheet -->
+<div class="sheet" id="menu" hidden>
+  <div class="sheet-backdrop" id="menu-backdrop"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <p class="sheet-title" id="menu-title">الإعدادات</p>
+    <div class="sheet-actions">
+      <button type="button" class="sheet-item" id="do-categories"><span>التصنيفات</span><small>ضيف أو غيّر اسم أو لون أي تصنيف</small></button>
+      <button type="button" class="sheet-item" id="do-export"><span>نسخة احتياطية (ملف)</span><small>نزّلي كل مهامك في ملف تقدر ترجعيه في أي وقت</small></button>
+      <button type="button" class="sheet-item" id="do-import"><span>استرجاع نسخة</span><small>اختاري ملف النسخة الاحتياطية</small></button>
+      <button type="button" class="sheet-item" id="do-clear-done"><span>امسح المهام اللي خلصت</span><small></small></button>
+      <button type="button" class="sheet-item is-danger" id="do-clear-all"><span>امسح كل المهام</span><small>مش هينفع نرجعها</small></button>
+    </div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+    <button type="button" class="sheet-close" id="menu-close">إلغاء</button>
+  </div>
+</div>
+
+<!-- categories sheet -->
+<div class="sheet" id="cats" hidden>
+  <div class="sheet-backdrop" id="cats-backdrop"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="cats-title">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <p class="sheet-title" id="cats-title">التصنيفات</p>
+    <div id="cats-body"></div>
+    <button type="button" class="sheet-close" id="cats-close">تم</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/store.js" defer></script>
+<script src="js/render.js" defer></script>
+<script src="js/categories.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
