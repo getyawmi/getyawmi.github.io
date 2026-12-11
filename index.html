@@ -4,9 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>يومي — منظم المهام اليومية</title>
-<meta name="description" content="منظم مهام يومي بالعربي: ضيف مهامك، حدد أولويتها وتصنيفها وموعدها، وشوف مهام النهارده في نظرة واحدة.">
+<meta name="description" content="منظم مهام يومي بالعربي، مجاني ومن غير حساب ولا تسجيل. ضيف مهامك بمواعيدها، وحدد وقت تنبيه يبهك بصوت ويقولك اسم المهمة.">
 <meta name="theme-color" content="#F6F1EA">
 <meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yawmi-eiq.pages.dev/">
+
+<!-- link previews -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="يومي">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://yawmi-eiq.pages.dev/">
+<meta property="og:title" content="يومي — منظم المهام اليومية">
+<meta property="og:description" content="منظم مهام يومي بالعربي، مجاني ومن غير حساب. حدد وقت لكل مهمة، وهيبهك بصوت ويقولك اسمها في وقتها.">
+<meta property="og:image" content="https://yawmi-eiq.pages.dev/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="يومي — منظم المهام اليومية، مجاني ومن غير حساب">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="يومي — منظم المهام اليومية">
+<meta name="twitter:description" content="منظم مهام يومي بالعربي، مجاني ومن غير حساب. حدد وقت لكل مهمة، وهيبهك بصوت ويقولك اسمها في وقتها.">
+<meta name="twitter:image" content="https://yawmi-eiq.pages.dev/og-image.png">
+<meta name="twitter:image:alt" content="يومي — منظم المهام اليومية، مجاني ومن غير حساب">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -22,7 +41,7 @@
         <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4.5 12.6l4.6 4.6L19.5 6.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>
       <span class="brand-wrap">
-        <span class="brand-name">يومي</span>
+        <h1 class="brand-name">يومي</h1>
         <span class="brand-sub" id="today-date"></span>
       </span>
     </div>
@@ -32,6 +51,10 @@
   </header>
 
   <main class="main">
+
+    <div class="ring-banner" id="ring-banner" role="alert" aria-live="assertive" hidden></div>
+    <button type="button" class="sound-primer" id="sound-primer" hidden>مرة واحدة بس: اضغطي هنا عشان التنبيه يطلع بصوت</button>
+    <div class="missed-banner" id="missed-banner" role="status" aria-live="polite" hidden></div>
 
     <section class="hero" aria-labelledby="greeting">
       <div class="hero-ring" id="ring-wrap">
@@ -49,6 +72,10 @@
     </section>
 
     <p class="hero-quote" id="hero-quote"></p>
+
+    <p class="intro" id="intro">
+      يومي منظم مهام يومي بالعربي، مجاني ومحتاجش تسجيل دخول ولا حساب. ضيف مهامك، حدد لكل مهمة وقت، وفي وقتها التطبيق هيبهك بصوت ويقولك اسمها بالعربي.
+    </p>
 
     <section class="composer" id="composer" aria-label="إضافة مهمة">
       <button class="composer-open" id="composer-open" type="button">
@@ -90,6 +117,15 @@
             <label class="sr-only" for="f-date">اختار التاريخ</label>
             <input type="date" id="f-date" lang="ar-EG">
           </div>
+        </div>
+
+        <div class="field" id="f-time-field" hidden>
+          <span class="field-label" id="lbl-time">وقت التنبيه</span>
+          <div class="time-row">
+            <input type="time" id="f-time" step="60" lang="ar-EG" aria-labelledby="lbl-time">
+            <button type="button" class="chip chip-time-clear" id="f-time-clear">من غير وقت</button>
+          </div>
+          <p class="field-hint">في الوقت ده هنبهك بصوت، ونقولك اسم المهمة، ونبعتلك إشعار لو المتصفح سامح.</p>
         </div>
 
         <label class="sr-only" for="f-note">تفاصيل إضافية</label>
@@ -149,6 +185,13 @@
     <p class="sheet-title" id="menu-title">الإعدادات</p>
     <div class="sheet-actions">
       <button type="button" class="sheet-item" id="do-categories"><span>التصنيفات</span><small>ضيف أو غيّر اسم أو لون أي تصنيف</small></button>
+      <button type="button" class="sheet-item" id="do-test-alert"><span>جرّب التنبيه</span><small>هيطلع صوت ويقول جملة تجربة</small></button>
+      <button type="button" class="sheet-item" id="do-notify"><span>إشعارات الجهاز</span><small></small></button>
+      <div class="prefs" id="prefs">
+        <label class="pref"><input type="checkbox" id="pref-sound" checked><span>صوت التنبيه</span></label>
+        <label class="pref"><input type="checkbox" id="pref-voice" checked><span>قول اسم المهمة</span></label>
+        <label class="pref"><input type="checkbox" id="pref-notify" checked><span>إشعار على الجهاز</span></label>
+      </div>
       <button type="button" class="sheet-item" id="do-export"><span>نسخة احتياطية (ملف)</span><small>نزّلي كل مهامك في ملف تقدر ترجعيه في أي وقت</small></button>
       <button type="button" class="sheet-item" id="do-import"><span>استرجاع نسخة</span><small>اختاري ملف النسخة الاحتياطية</small></button>
       <button type="button" class="sheet-item" id="do-clear-done"><span>امسح المهام اللي خلصت</span><small></small></button>
@@ -175,6 +218,7 @@
 <script src="js/store.js" defer></script>
 <script src="js/render.js" defer></script>
 <script src="js/categories.js" defer></script>
+<script src="js/remind.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

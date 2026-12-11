@@ -34,6 +34,9 @@
     low: { label: 'منخفضة', rank: 2 }
   };
 
+  /* what the reminder does by default; she can switch each one off from settings */
+  var DEFAULT_PREFS = { sound: true, voice: true, notify: true };
+
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -131,6 +134,64 @@
     return { text: shortDate(task.due), tone: 'none' };
   }
 
+  /* ---------- time of day ---------- */
+
+  /* keeps only a real "HH:MM" in 24h form; anything else becomes null */
+  function normalizeTime(value) {
+    if (typeof value !== 'string') return null;
+    var m = /^([0-9]{1,2}):([0-9]{2})$/.exec(value.trim());
+    if (!m) return null;
+    var h = Number(m[1]);
+    var mi = Number(m[2]);
+    if (h > 23 || mi > 59) return null;
+    return (h < 10 ? '0' + h : String(h)) + ':' + (mi < 10 ? '0' + mi : String(mi));
+  }
+
+  /* "09:00" becomes "٩:٠٠ ص" */
+  function clockText(value) {
+    var t = normalizeTime(value);
+    if (!t) return '';
+    var p = t.split(':');
+    var h = Number(p[0]);
+    var suffix = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12;
+    if (h12 === 0) h12 = 12;
+    return ar(h12) + ':' + ar(p[1]) + ' ' + suffix;
+  }
+
+  /* the exact moment a task is due: its date plus its time, or null */
+  function dueDateTime(task) {
+    if (!task || !task.due) return null;
+    var t = normalizeTime(task.time);
+    var d = parseISO(task.due);
+    if (!t || !d) return null;
+    var p = t.split(':');
+    d.setHours(Number(p[0]), Number(p[1]), 0, 0);
+    return d;
+  }
+
+  /* what to show for a task's time, and how loud to make it */
+  function timeInfo(task) {
+    if (!task || !task.time) return { has: false, text: '', tone: 'none' };
+    var tone = 'set';
+    var when = dueDateTime(task);
+    if (when && !task.done) {
+      var diff = when.getTime() - Date.now();
+      if (diff < 0) tone = 'past';
+      else if (diff <= 30 * 60000) tone = 'soon';
+    }
+    return { has: true, text: clockText(task.time), tone: tone };
+  }
+
+  function normalizePrefs(raw) {
+    var p = raw && typeof raw === 'object' ? raw : {};
+    return {
+      sound: p.sound !== false,
+      voice: p.voice !== false,
+      notify: p.notify !== false
+    };
+  }
+
   /* ---------- greeting & quote ---------- */
 
   function greeting(hour) {
@@ -206,6 +267,8 @@
       category: typeof t.category === 'string' && t.category ? t.category : null,
       priority: PRIOS[t.priority] ? t.priority : 'medium',
       due: typeof t.due === 'string' && parseISO(t.due) ? t.due : null,
+      time: normalizeTime(t.time),
+      remindedAt: typeof t.remindedAt === 'number' ? t.remindedAt : null,
       done: !!t.done,
       doneAt: typeof t.doneAt === 'number' ? t.doneAt : null,
       createdAt: typeof t.createdAt === 'number' ? t.createdAt : Date.now(),
@@ -218,10 +281,10 @@
     try {
       raw = global.localStorage.getItem(STORE_KEY);
     } catch (err) {
-      return { tasks: [], categories: defaultCategories(), storage: false, first: true };
+      return { tasks: [], categories: defaultCategories(), prefs: normalizePrefs(null), storage: false, first: true };
     }
     if (!raw) {
-      return { tasks: sampleTasks().map(normalize), categories: defaultCategories(), storage: true, first: true };
+      return { tasks: sampleTasks().map(normalize), categories: defaultCategories(), prefs: normalizePrefs(null), storage: true, first: true };
     }
     try {
       var parsed = JSON.parse(raw);
@@ -232,21 +295,23 @@
       return {
         tasks: list.map(normalize).filter(function (t) { return t.title; }),
         categories: cats,
+        prefs: normalizePrefs(parsed && parsed.prefs),
         storage: true,
         first: false
       };
     } catch (err) {
-      return { tasks: [], categories: defaultCategories(), storage: true, first: false };
+      return { tasks: [], categories: defaultCategories(), prefs: normalizePrefs(null), storage: true, first: false };
     }
   }
 
   function save(data) {
     try {
       global.localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 2,
+        v: 3,
         savedAt: Date.now(),
         tasks: data.tasks,
-        categories: data.categories
+        categories: data.categories,
+        prefs: normalizePrefs(data.prefs)
       }));
       return true;
     } catch (err) {
@@ -262,6 +327,11 @@
       if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
       if (a.due && !b.due) return -1;
       if (!a.due && b.due) return 1;
+      if (a.due && b.due && a.time !== b.time) {
+        if (a.time && !b.time) return -1;
+        if (!a.time && b.time) return 1;
+        if (a.time && b.time) return a.time < b.time ? -1 : 1;
+      }
       return a.createdAt - b.createdAt;
     });
   }
@@ -273,6 +343,12 @@
     DEFAULT_CATEGORIES: DEFAULT_CATEGORIES,
     PRIOS: PRIOS,
     WEEKDAYS: WEEKDAYS,
+    DEFAULT_PREFS: DEFAULT_PREFS,
+    normalizeTime: normalizeTime,
+    clockText: clockText,
+    dueDateTime: dueDateTime,
+    timeInfo: timeInfo,
+    normalizePrefs: normalizePrefs,
     ar: ar,
     tasksWord: tasksWord,
     daysWord: daysWord,

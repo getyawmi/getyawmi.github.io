@@ -15,6 +15,11 @@
     '<circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>' +
     '<circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg>';
 
+  var CLOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
+    '<path d="M12 7.4V12l3.2 2" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   function esc(text) {
     return String(text == null ? '' : text)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -36,6 +41,7 @@
     var classes = ['task'];
     if (task.done) classes.push('is-done');
     if (late) classes.push('is-overdue');
+    if (task.time && task.due) classes.push('has-time');
 
     var tags = [];
     if (!opts.hideCategory) tags.push(categoryTag(categories, task.category));
@@ -43,6 +49,10 @@
       tags.push('<span class="tag tag-prio ' + esc(task.priority) + '"><i></i>' + esc(S.PRIOS[task.priority].label) + '</span>');
     }
     tags.push('<span class="tag tag-due ' + esc(due.tone) + '">' + esc(due.text) + '</span>');
+    if (task.time && task.due) {
+      var when = S.timeInfo(task);
+      tags.push('<span class="tag tag-time ' + esc(when.tone) + '">' + CLOCK_SVG + esc(when.text) + '</span>');
+    }
 
     return '<article class="' + classes.join(' ') + '" data-id="' + esc(task.id) + '">' +
       '<button type="button" class="check" data-act="toggle" data-id="' + esc(task.id) + '" ' +
@@ -254,6 +264,7 @@
     renderView: renderView,
     counts: counts,
     buckets: buckets,
-    categoryTag: categoryTag
+    categoryTag: categoryTag,
+    CLOCK_SVG: CLOCK_SVG
   };
 })(window);

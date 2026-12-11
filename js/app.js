@@ -14,6 +14,7 @@
   var state = {
     tasks: [],
     categories: [],
+    prefs: { sound: true, voice: true, notify: true },
     view: 'today',
     editingId: null,
     storage: true,
@@ -29,7 +30,7 @@
   /* ---------- persistence ---------- */
 
   function persist() {
-    var ok = S.save({ tasks: state.tasks, categories: state.categories });
+    var ok = S.save({ tasks: state.tasks, categories: state.categories, prefs: state.prefs });
     state.storage = ok;
     paintStorage();
   }
@@ -116,6 +117,7 @@
 
     if (global.YawmiCats) global.YawmiCats.renderChips();
     paintHeader();
+    if (global.YawmiRemind) global.YawmiRemind.sync();
   }
 
   function setView(view) {
@@ -199,6 +201,20 @@
     toast('اتأجلت لبكرة');
   }
 
+  function clearTime(id) {
+    var task = findTask(id);
+    if (!task) return;
+    task.time = null;
+    task.remindedAt = null;
+    persist();
+    paint();
+    toast('اتمسح وقت التنبيه');
+  }
+
+  function askNotify() {
+    if (global.YawmiRemind) global.YawmiRemind.askPermission();
+  }
+
   /* ---------- sheet ---------- */
 
   var sheetTaskId = null;
@@ -214,6 +230,13 @@
       { label: 'أجّلها لبكرة', run: function () { snooze(id); } },
       { label: 'حذف المهمة', danger: true, run: function () { remove(id); } }
     ];
+    if (task.time) {
+      actions.splice(2, 0,
+        { label: 'غيّر وقت التنبيه', run: function () { startEdit(id, true); } },
+        { label: 'امسح وقت التنبيه', run: function () { clearTime(id); } });
+    } else if (task.due) {
+      actions.splice(2, 0, { label: 'حدّد وقت تنبيه', run: function () { startEdit(id, true); } });
+    }
     var host = $('sheet-actions');
     host.innerHTML = '';
     actions.forEach(function (action) {
@@ -265,6 +288,10 @@
       $('f-date').value = state.draft.dueDate || S.todayISO();
       $('f-date').min = S.todayISO();
     }
+    var hasDate = state.draft.dueMode !== 'none';
+    $('f-time-field').hidden = !hasDate;
+    $('f-time').disabled = !hasDate;
+    if (!hasDate) $('f-time').value = '';
   }
 
   function openComposer() {
@@ -288,6 +315,7 @@
     $('f-title').value = '';
     $('f-note').value = '';
     $('f-date').value = '';
+    $('f-time').value = '';
     autoGrow();
     state.draft = { category: null, priority: 'medium', dueMode: 'today', dueDate: '' };
     $('composer-title').textContent = 'مهمة جديدة';
@@ -295,7 +323,7 @@
     paintDraft();
   }
 
-  function startEdit(id) {
+  function startEdit(id, focusTime) {
     var task = findTask(id);
     if (!task) return;
     state.editingId = id;
@@ -311,8 +339,10 @@
     };
     if (state.draft.dueMode === 'pick') $('f-date').value = task.due;
     openComposer();
+    $('f-time').value = task.time || '';
     autoGrow();
     $('composer-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (focusTime && task.due) $('f-time').focus();
   }
 
   function autoGrow() {
@@ -338,14 +368,19 @@
       return;
     }
     var due = draftDue();
+    var time = due ? S.normalizeTime($('f-time').value) : null;
+    if (time) askNotify();
     if (state.editingId) {
       var task = findTask(state.editingId);
       if (task) {
+        var moved = task.due !== due || task.time !== time;
         task.title = title.slice(0, 240);
         task.note = $('f-note').value.trim().slice(0, 400);
         task.category = state.draft.category;
         task.priority = state.draft.priority;
         task.due = due;
+        task.time = time;
+        if (moved) task.remindedAt = null;
         task.sample = false;
       }
       persist();
@@ -363,6 +398,8 @@
       category: catId,
       priority: state.draft.priority,
       due: due,
+      time: time,
+      remindedAt: null,
       done: false,
       doneAt: null,
       createdAt: Date.now(),
@@ -469,6 +506,15 @@
       if (state.draft.dueMode === 'pick') $('f-date').focus();
     });
 
+    $('f-time').addEventListener('change', function () {
+      if ($('f-time').value) askNotify();
+    });
+
+    $('f-time-clear').addEventListener('click', function () {
+      $('f-time').value = '';
+      $('f-time').focus();
+    });
+
     $('tabs').addEventListener('click', function (event) {
       var tab = event.target.closest('.tab');
       if (!tab) return;
@@ -501,8 +547,28 @@
       closeMenu();
       if (global.YawmiCats) global.YawmiCats.openManager();
     });
-    $('do-export').addEventListener('click', exportBackup);
-    $('do-import').addEventListener('click', function () { $('import-file').click(); });
+
+    $('do-test-alert').addEventListener('click', function () {
+      if (global.YawmiRemind) global.YawmiRemind.test();
+    });
+
+    $('do-notify').addEventListener('click', function () {
+      askNotify();
+    });
+
+    ['sound', 'voice', 'notify'].forEach(function (key) {
+      var box = $('pref-' + key);
+      if (!box) return;
+      box.addEventListener('change', function () {
+        state.prefs[key] = !!box.checked;
+        persist();
+        if (!global.YawmiRemind) return;
+        if (key === 'sound' && box.checked) global.YawmiRemind.chime();
+        if (key === 'voice' && box.checked) global.YawmiRemind.speak('صوت التنبيه شغال');
+        if (key === 'notify' && box.checked) askNotify();
+      });
+    });
+    $('do-export').addEventListener('click', exportBackup);    $('do-import').addEventListener('click', function () { $('import-file').click(); });
     $('import-file').addEventListener('change', function (event) {
       var file = event.target.files && event.target.files[0];
       closeMenu();
@@ -565,6 +631,7 @@
     var loaded = S.load();
     state.tasks = loaded.tasks;
     state.categories = loaded.categories;
+    state.prefs = loaded.prefs || { sound: true, voice: true, notify: true };
     state.storage = loaded.storage;
     bind();
     if (global.YawmiCats) {
@@ -574,6 +641,14 @@
     paintStorage();
     paint();
     if (!loaded.storage) toast('المتصفح مش بيحفظ المهام');
+    if (global.YawmiRemind) {
+      global.YawmiRemind.init(state, {
+        persist: persist,
+        paint: paint,
+        toast: toast,
+        findTask: findTask
+      });
+    }
   }
 
   global.YawmiApp = {
@@ -583,7 +658,8 @@
     paintHeader: paintHeader,
     toast: toast,
     closeMenu: closeMenu,
-    findTask: findTask
+    findTask: findTask,
+    clearTime: clearTime
   };
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);

@@ -107,7 +107,7 @@ input,textarea{font-family:inherit;font-size:16px;color:inherit;}
   box-shadow:0 4px 10px -4px rgba(20,105,90,.55);
 }
 .brand-wrap{display:grid;line-height:1.2;}
-.brand-name{font-size:18px;font-weight:700;letter-spacing:-.01em;}
+.brand-name{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0;}
 .brand-sub{font-size:11.5px;font-weight:500;color:var(--ink-3);margin-top:1px;}
 .icon-btn{
   display:grid;place-items:center;
@@ -146,6 +146,13 @@ input,textarea{font-family:inherit;font-size:16px;color:inherit;}
 }
 .hero-quote:empty{display:none;}
 .hero-quote::before{content:"— ";}
+
+/* one-paragraph intro: what the app is, free, no signup */
+.intro{
+  margin:14px 2px 0;
+  font-size:13.5px;line-height:1.75;color:var(--ink-2);
+}
+.intro:empty{display:none;}
 .hero.is-complete .hero-greet{color:var(--accent-ink);}
 
 /* ---------- composer ---------- */
@@ -239,6 +246,144 @@ input,textarea{font-family:inherit;font-size:16px;color:inherit;}
   border-radius:12px;
   background:#fff;
   color:var(--ink);
+}
+
+/* ---------- reminder time field ---------- */
+
+.time-row{display:flex;align-items:center;gap:8px;}
+.time-row input[type="time"]{
+  flex:1 1 auto;min-width:0;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  color:var(--ink);
+  font-size:16px;
+  font-variant-numeric:tabular-nums;
+}
+.chip-time-clear{flex:0 0 auto;font-size:12.5px;min-height:38px;}
+.field-hint{margin:0;font-size:11.5px;line-height:1.55;color:var(--ink-3);}
+
+/* ---------- reminder banners ---------- */
+
+.ring-banner{
+  margin:10px 0 6px;
+  padding:11px 13px 12px;
+  border-radius:var(--radius);
+  background:linear-gradient(180deg,#FFF8EA,#FFFDF9);
+  border:1px solid #EFDDBC;
+  box-shadow:0 16px 36px -26px rgba(31,27,28,.6);
+  animation:rise .22s ease both;
+}
+.ring-head{display:flex;align-items:center;gap:8px;font-size:13px;color:#8A6A22;}
+.ring-head strong{font-size:13.5px;font-weight:700;}
+.ring-bell{
+  display:grid;place-items:center;flex:0 0 auto;
+  width:26px;height:26px;border-radius:9px;
+  background:#F7E4BF;color:#8A6A22;
+  animation:bell 1.8s ease-in-out infinite;
+}
+.ring-close{
+  margin-inline-start:auto;
+  display:grid;place-items:center;
+  width:28px;height:28px;border-radius:9px;
+  font-size:18px;line-height:1;color:#A38C63;
+}
+.ring-close:hover{background:rgba(138,106,34,.1);color:#6E5520;}
+.ring-list{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:7px;}
+.ring-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 11px;
+  border-radius:13px;
+  background:#fff;
+  border:1px solid #F2E6CF;
+}
+.ring-item-main{flex:1 1 auto;min-width:0;display:grid;gap:2px;}
+.ring-time{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:600;color:#8A6A22;
+  font-variant-numeric:tabular-nums;
+}
+.ring-time svg{width:11px;height:11px;}
+.ring-title{margin:0;font-size:15px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;}
+.ring-done{
+  flex:0 0 auto;
+  padding:7px 12px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent-ink);
+  font-size:12.5px;font-weight:600;
+}
+.ring-done:hover{background:#D8E9E3;}
+.ring-foot{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.ring-snooze{
+  padding:8px 13px;border-radius:11px;
+  border:1px solid #EFDDBC;background:#fff;
+  font-size:12.5px;font-weight:600;color:#8A6A22;
+}
+.ring-snooze:hover{background:#FDF5E5;}
+.ring-ok{
+  margin-inline-start:auto;
+  padding:8px 18px;border-radius:11px;
+  background:var(--accent);color:#fff;
+  font-size:12.5px;font-weight:600;
+}
+.ring-ok:hover{background:var(--accent-ink);}
+
+.missed-banner{
+  margin:10px 0 6px;
+  padding:10px 13px 11px;
+  border-radius:var(--radius);
+  background:rgba(255,255,255,.82);
+  border:1px solid var(--line);
+  animation:rise .22s ease both;
+}
+.missed-head{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);}
+.missed-head strong{font-size:13px;font-weight:600;color:var(--ink);}
+.missed-icon{
+  display:grid;place-items:center;flex:0 0 auto;
+  width:24px;height:24px;border-radius:8px;
+  background:var(--line-soft);color:var(--ink-2);
+}
+.missed-hint{font-size:11px;color:var(--ink-3);}
+.missed-list{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:4px;}
+.missed-list li{display:flex;align-items:baseline;gap:8px;font-size:13px;}
+.missed-time{
+  flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--high);
+  font-variant-numeric:tabular-nums;
+}
+.missed-title{flex:1 1 auto;min-width:0;color:var(--ink-2);overflow-wrap:anywhere;}
+
+/* reminder preferences in the settings sheet */
+.prefs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 10px;}
+.pref{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 11px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;
+  font-size:12.5px;color:var(--ink-2);cursor:pointer;
+}
+.pref input{width:15px;height:15px;accent-color:var(--accent);margin:0;}
+.pref:has(input:checked){border-color:#CFE3DC;background:var(--accent-tint);color:var(--accent-ink);}
+
+/* one tap unlocks sound and speech */
+.sound-primer{
+  display:block;
+  width:100%;
+  margin:10px 0 2px;
+  padding:10px 14px;
+  border-radius:14px;
+  border:1px dashed #CFE3DC;
+  background:var(--accent-tint);
+  color:var(--accent-ink);
+  font-size:12.5px;font-weight:600;
+  text-align:center;
+}
+.sound-primer:hover{background:#E4F0EC;}
+
+@keyframes bell{
+  0%,72%,100%{transform:rotate(0deg);}
+  78%{transform:rotate(-12deg);}
+  84%{transform:rotate(10deg);}
+  90%{transform:rotate(-6deg);}
+  96%{transform:rotate(3deg);}
 }
 
 .composer-actions{display:flex;gap:9px;align-items:center;margin-top:2px;}
@@ -381,6 +526,10 @@ input,textarea{font-family:inherit;font-size:16px;color:inherit;}
 .tag-due.today{background:var(--accent-soft);color:var(--accent-ink);}
 .tag-due.late{background:var(--high-soft);color:var(--high);}
 .tag-due.soon{background:#F6F1E6;color:#8A6A22;}
+.tag-time{background:var(--accent-tint);color:var(--accent-ink);font-variant-numeric:tabular-nums;gap:4px;}
+.tag-time svg{width:11px;height:11px;flex:0 0 auto;}
+.tag-time.soon{background:#FDF3DF;color:#8A6A22;}
+.tag-time.past{background:var(--high-soft);color:var(--high);}
 
 .row-menu{
   flex:0 0 auto;
